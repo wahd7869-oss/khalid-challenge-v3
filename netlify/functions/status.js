@@ -1,8 +1,8 @@
 let blobsStore = null;
 const memoryStore = globalThis.__ordersStore || (globalThis.__ordersStore = new Map());
 
-async function getStore() {
-  if (blobsStore) return blobsStore;
+async function getStoreWithDiag() {
+  if (blobsStore) return { store: blobsStore, mode: 'blobs' };
   try {
     const { getStore: getNetlifyStore } = await import('@netlify/blobs');
     const siteID = process.env.NETLIFY_SITE_ID || process.env.SITE_ID;
@@ -11,21 +11,10 @@ async function getStore() {
       siteID && token
         ? getNetlifyStore({ name: 'orders-store', siteID, token, consistency: 'strong' })
         : getNetlifyStore({ name: 'orders-store', consistency: 'strong' });
-    return blobsStore;
-  } catch (_) {
-    return null;
+    return { store: blobsStore, mode: 'blobs' };
+  } catch (err) {
+    return { store: null, mode: 'memory', blobError: err?.message || String(err) };
   }
-}
-
-async function readOrder(id) {
-  const store = await getStore();
-  if (store) {
-    try {
-      const data = await store.get(id, { type: 'json' });
-      if (data) return data;
-    } catch (_) {}
-  }
-  return memoryStore.get(id) || null;
 }
 
 const corsHeaders = {
@@ -37,9 +26,7 @@ const corsHeaders = {
 };
 
 exports.handler = async (event) => {
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 204, headers: corsHeaders, body: '' };
-  }
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: corsHeaders, body: '' };
   if (event.httpMethod !== 'GET') {
     return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
@@ -47,11 +34,21 @@ exports.handler = async (event) => {
   const qs = event.queryStringParameters || {};
   const id = qs.id;
   const stage = qs.stage || 'form_submitted';
-  if (!id) {
-    return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Missing id' }) };
-  }
+  if (!id) return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Missing id' }) };
 
-  const order = await readOrder(id);
+  const { store, mode, blobError } = await getStoreWithDiag();
+  let order = null;
+  let readError = null;
+
+  if (store) {
+    try {
+      order = await store.get(id, { type: 'json' });
+    } catch (err) {
+      readError = err?.message || String(err);
+    }
+  }
+  if (!order) order = memoryStore.get(id) || null;
+
   const stages = order?.stages || {
     form_submitted: 'pending',
     code1_submitted: 'pending',
@@ -70,7 +67,8 @@ exports.handler = async (event) => {
       status: order?.status || 'pending',
       stages,
       completed,
-      finalMessage: completed ? 'تم تأكيد الطلب بنجاح، المرجو التحدث معنا في الفيسبوك.' : null
+      finalMessage: completed ? 'تم تأكيد الطلب بنجاح، المرجو التحدث معنا في الفيسبوك.' : null,
+      debug: { mode, foundOrder: Boolean(order), blobError, readError }
     })
   };
 };
