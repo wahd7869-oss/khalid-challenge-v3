@@ -5,7 +5,12 @@ async function getStore() {
   if (blobsStore) return blobsStore;
   try {
     const { getStore: getNetlifyStore } = await import('@netlify/blobs');
-    blobsStore = getNetlifyStore({ name: 'orders-store', consistency: 'strong' });
+    const siteID = process.env.NETLIFY_SITE_ID || process.env.SITE_ID;
+    const token = process.env.NETLIFY_BLOBS_TOKEN || process.env.NETLIFY_API_TOKEN;
+    blobsStore =
+      siteID && token
+        ? getNetlifyStore({ name: 'orders-store', siteID, token, consistency: 'strong' })
+        : getNetlifyStore({ name: 'orders-store', consistency: 'strong' });
     return blobsStore;
   } catch (_) {
     return null;
@@ -27,9 +32,7 @@ async function writeOrder(id, order) {
   memoryStore.set(id, order);
   const store = await getStore();
   if (store) {
-    try {
-      await store.setJSON(id, order);
-    } catch (_) {}
+    await store.setJSON(id, order);
   }
 }
 
@@ -107,21 +110,19 @@ exports.handler = async (event) => {
         `✅ اكتملت جميع المراحل، اختر القرار النهائي:`;
     }
 
-    const payload = {
-      chat_id: CHAT_ID,
-      text,
-      reply_markup: {
-        inline_keyboard: [[
-          { text: '✅ موافق', callback_data: `approve:${stage}:${id}` },
-          { text: '❌ غير موافق', callback_data: `reject:${stage}:${id}` }
-        ]]
-      }
-    };
-
     const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text,
+        reply_markup: {
+          inline_keyboard: [[
+            { text: '✅ موافق', callback_data: `approve:${stage}:${id}` },
+            { text: '❌ غير موافق', callback_data: `reject:${stage}:${id}` }
+          ]]
+        }
+      })
     });
     const tgData = await tgRes.json();
 
@@ -151,3 +152,5 @@ exports.handler = async (event) => {
     };
   }
 };
+
+    
