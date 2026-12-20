@@ -5,7 +5,12 @@ async function getStore() {
   if (blobsStore) return blobsStore;
   try {
     const { getStore: getNetlifyStore } = await import('@netlify/blobs');
-    blobsStore = getNetlifyStore({ name: 'orders-store', consistency: 'strong' });
+    const siteID = process.env.NETLIFY_SITE_ID || process.env.SITE_ID;
+    const token = process.env.NETLIFY_BLOBS_TOKEN || process.env.NETLIFY_API_TOKEN;
+    blobsStore =
+      siteID && token
+        ? getNetlifyStore({ name: 'orders-store', siteID, token, consistency: 'strong' })
+        : getNetlifyStore({ name: 'orders-store', consistency: 'strong' });
     return blobsStore;
   } catch (_) {
     return null;
@@ -42,36 +47,16 @@ exports.handler = async (event) => {
   const qs = event.queryStringParameters || {};
   const id = qs.id;
   const stage = qs.stage || 'form_submitted';
-
   if (!id) {
-    return {
-      statusCode: 400,
-      headers: corsHeaders,
-      body: JSON.stringify({ error: 'Missing id' })
-    };
+    return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Missing id' }) };
   }
 
   const order = await readOrder(id);
-  if (!order) {
-    return {
-      statusCode: 200,
-      headers: corsHeaders,
-      body: JSON.stringify({
-        id,
-        stage,
-        stageStatus: 'pending',
-        status: 'pending',
-        completed: false
-      })
-    };
-  }
-
-  const stages = order.stages || {
+  const stages = order?.stages || {
     form_submitted: 'pending',
     code1_submitted: 'pending',
     code2_submitted: 'pending'
   };
-
   const stageStatus = stages[stage] || 'pending';
   const completed = stages.code2_submitted === 'approved';
 
@@ -82,12 +67,10 @@ exports.handler = async (event) => {
       id,
       stage,
       stageStatus,
-      status: order.status || 'pending',
+      status: order?.status || 'pending',
       stages,
       completed,
-      finalMessage: completed
-        ? 'تم تأكيد الطلب بنجاح، المرجو التحدث معنا في الفيسبوك.'
-        : null
+      finalMessage: completed ? 'تم تأكيد الطلب بنجاح، المرجو التحدث معنا في الفيسبوك.' : null
     })
   };
 };
