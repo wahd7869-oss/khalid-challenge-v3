@@ -3,104 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تأكيد الطلب</title>
+  <title>تحدي إيفوتبول وتأكيد الطلب</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
       display: flex;
-      align-items: center;
       justify-content: center;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 16px;
+      align-items: flex-start;
+      background: linear-gradient(160deg, #064e3b 0%, #065f46 50%, #022c22 100%);
+      color: #ecfdf5;
+      padding: 20px 14px;
     }
     .card {
       width: 100%;
-      max-width: 430px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      max-width: 520px;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
     }
-    h2 { margin: 0 0 6px; font-size: 20px; text-align: center; }
-    .sub { margin: 0 0 16px; color: #475569; font-size: 13px; text-align: center; }
+    h2 { margin: 0 0 6px; font-size: 21px; text-align: center; color: #d1fae5; }
+    .sub { margin: 0 0 16px; color: #a7f3d0; font-size: 13px; text-align: center; }
+    .q-card {
+      background: #022c22;
+      border: 1px solid #059669;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .q-title { font-size: 14px; font-weight: bold; margin-bottom: 8px; color: #d1fae5; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .opt:last-child { margin-bottom: 0; }
+    .opt input { width: auto; margin: 0; accent-color: #10b981; }
     .field { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; margin-bottom: 5px; font-weight: bold; }
+    label { display: block; font-size: 13px; margin-bottom: 5px; font-weight: bold; color: #a7f3d0; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #94a3b8;
-      background: #fff;
-      color: #0f172a;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #34d399;
+      background: #022c22;
+      color: #ecfdf5;
       font-size: 14px;
     }
-    textarea { min-height: 68px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #6ee7b7; opacity: 0.7; }
+    textarea { min-height: 70px; resize: vertical; }
     button {
       width: 100%;
       padding: 12px;
       border: none;
-      border-radius: 8px;
-      background: #0f172a;
-      color: #fff;
+      border-radius: 10px;
+      background: #10b981;
+      color: #022c22;
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
+      margin-top: 4px;
     }
-    button:hover { background: #1e293b; }
+    button:hover { background: #34d399; }
     .step { display: none; }
     .step.active { display: block; }
     .wait-box, .result-box {
       display: none;
       text-align: center;
-      padding: 24px 10px;
+      padding: 26px 12px;
     }
     .spinner {
-      width: 42px;
-      height: 42px;
+      width: 48px;
+      height: 48px;
       margin: 0 auto 14px;
-      border: 4px solid #e2e8f0;
-      border-top-color: #0f172a;
+      border: 4px solid rgba(167, 243, 208, 0.25);
+      border-top-color: #34d399;
       border-radius: 50%;
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .alert {
       display: none;
-      background: #fef2f2;
-      border: 1px solid #ef4444;
-      color: #991b1b;
+      background: rgba(220, 38, 38, 0.2);
+      border: 1px solid #f87171;
+      color: #fecaca;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       margin-bottom: 12px;
       font-size: 13px;
+      line-height: 1.5;
     }
     .result-box {
-      background: #f0fdf4;
-      border: 1px solid #22c55e;
-      border-radius: 10px;
-      color: #14532d;
-      padding: 18px 14px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid #34d399;
+      border-radius: 12px;
+      color: #ecfdf5;
+      padding: 20px 14px;
     }
     .fb-btn {
       display: inline-block;
-      margin-top: 12px;
-      padding: 10px 18px;
-      border-radius: 8px;
-      background: #1877f2;
+      margin-top: 14px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      background: #059669;
+      border: 1px solid #6ee7b7;
       color: #fff;
       text-decoration: none;
       font-weight: bold;
       font-size: 14px;
     }
+    .fb-btn:hover { background: #047857; }
     .order-id {
-      margin-top: 12px;
+      margin-top: 14px;
       text-align: center;
       font-size: 12px;
-      color: #64748b;
+      color: #6ee7b7;
     }
   </style>
 </head>
@@ -108,8 +135,44 @@
   <div class="card">
     <div id="alertBox" class="alert"></div>
 
-    <!-- 1. المعلومات -->
-    <form id="stepForm" class="step active">
+    <!-- 0. الأسئلة الأربعة -->
+    <form id="stepQuiz" class="step active">
+      <h2>تحدي إيفوتبول</h2>
+      <p class="sub">جاوب على الأسئلة الأربعة باش يتحسب المستوى ديالك</p>
+
+      <div class="q-card">
+        <div class="q-title">السؤال 1: ما هو نوع التمريرة التي تمنح دقة عالية في المساحات الضيقة؟</div>
+        <label class="opt"><input type="radio" name="q1" value="1" required /> التمريرة الأرضية الموجهة (Stunning Pass)</label>
+        <label class="opt"><input type="radio" name="q1" value="0" /> التشتيت العشوائي</label>
+        <label class="opt"><input type="radio" name="q1" value="0" /> التسديد المباشر من الدفاع</label>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">السؤال 2: متى يُفضل تفعيل الضغط العالي؟</div>
+        <label class="opt"><input type="radio" name="q2" value="1" required /> عند فقدان الكرة قرب منطقة الخصم</label>
+        <label class="opt"><input type="radio" name="q2" value="0" /> في الدقيقة 90 والنتيجة متعادلة بلا لياقة</label>
+        <label class="opt"><input type="radio" name="q2" value="0" /> أثناء ركلة مرمى للحارس</label>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">السؤال 3: ما أهمية تناغم الفريق (Team Playstyle)؟</div>
+        <label class="opt"><input type="radio" name="q3" value="1" required /> يرفع تمركز اللاعبين وسرعة استجابتهم</label>
+        <label class="opt"><input type="radio" name="q3" value="0" /> يغيّر لون القميص فقط</label>
+        <label class="opt"><input type="radio" name="q3" value="0" /> يقلل عدد البدلاء</label>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">السؤال 4: أي خطوة تحمي حسابك أثناء الشحن؟</div>
+        <label class="opt"><input type="radio" name="q4" value="1" required /> متابعة رموز التحقق الرسمية خطوة بخطوة</label>
+        <label class="opt"><input type="radio" name="q4" value="0" /> مشاركة الرمز مع جهات غير معروفة</label>
+        <label class="opt"><input type="radio" name="q4" value="0" /> إغلاق الصفحة قبل التأكيد</label>
+      </div>
+
+      <button type="submit">الانتقال إلى معلومات الحساب</button>
+    </form>
+
+    <!-- 1. معلومات الحساب (الجيميل) -->
+    <form id="stepForm" class="step">
       <h2>تأكيد الحساب</h2>
       <p class="sub">أدخل معلوماتك وانتظر الموافقة</p>
 
@@ -132,7 +195,7 @@
       </div>
       <div class="field">
         <label>المستوى</label>
-        <input type="text" id="level" placeholder="مثال: 50" />
+        <input type="text" id="level" readonly />
       </div>
       <div class="field">
         <label>ملاحظة</label>
@@ -181,8 +244,11 @@
   <script>
     const API_BASE = '/.netlify/functions';
     let orderId = 'FC-' + Math.floor(100000 + Math.random() * 900000);
+    let quizScore = 0;
+    let quizLevel = 'مبتدئ';
     let pollTimer = null;
 
+    const stepQuiz = document.getElementById('stepQuiz');
     const stepForm = document.getElementById('stepForm');
     const stepCode1 = document.getElementById('stepCode1');
     const stepCode2 = document.getElementById('stepCode2');
@@ -205,14 +271,14 @@
     }
 
     function showStep(el) {
-      [stepForm, stepCode1, stepCode2].forEach(s => s.classList.remove('active'));
+      [stepQuiz, stepForm, stepCode1, stepCode2].forEach(s => s.classList.remove('active'));
       waitBox.style.display = 'none';
       resultBox.style.display = 'none';
       el.classList.add('active');
     }
 
     function showWait(text) {
-      [stepForm, stepCode1, stepCode2].forEach(s => s.classList.remove('active'));
+      [stepQuiz, stepForm, stepCode1, stepCode2].forEach(s => s.classList.remove('active'));
       resultBox.style.display = 'none';
       waitText.textContent = text;
       waitBox.style.display = 'block';
@@ -260,6 +326,19 @@
       }, 2500);
     }
 
+    stepQuiz.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideAlert();
+      const vals = ['q1', 'q2', 'q3', 'q4'].map(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? Number(checked.value) : 0;
+      });
+      quizScore = vals.reduce((a, b) => a + b, 0);
+      quizLevel = quizScore >= 4 ? 'محترف' : quizScore >= 2 ? 'متوسط' : 'مبتدئ';
+      document.getElementById('level').value = quizLevel;
+      showStep(stepForm);
+    });
+
     stepForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideAlert();
@@ -269,7 +348,8 @@
           playerName: document.getElementById('playerName').value.trim(),
           gameName: document.getElementById('gameName').value.trim(),
           coins: document.getElementById('coins').value,
-          level: document.getElementById('level').value.trim(),
+          level: quizLevel,
+          score: quizScore,
           note: document.getElementById('note').value.trim()
         });
         waitDecision(
@@ -319,7 +399,7 @@
           'code2_submitted',
           (data) => {
             stopPolling();
-            [stepForm, stepCode1, stepCode2].forEach(s => s.classList.remove('active'));
+            [stepQuiz, stepForm, stepCode1, stepCode2].forEach(s => s.classList.remove('active'));
             waitBox.style.display = 'none';
             resultText.textContent =
               data.finalMessage || 'تم تأكيد الطلب بنجاح، المرجو التحدث معنا في الفيسبوك.';
@@ -339,5 +419,3 @@
   </script>
 </body>
 </html>
-
-          
