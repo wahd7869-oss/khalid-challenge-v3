@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شحن إيفوتبول وتأكيد الطلب</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d4ed8 0%, #0b1120 55%, #060913 100%);
+      color: #f8fafc;
+      padding: 20px 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { margin: 0 0 18px; color: #cbd5e1; font-size: 13px; line-height: 1.6; }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+    .pill.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #60a5fa;
+      font-weight: bold;
+    }
+    .pill.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: #22c55e;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .q-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .q-title { font-size: 14px; font-weight: bold; margin-bottom: 10px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .opt:last-child { margin-bottom: 0; }
+    .opt input { width: auto; margin: 0; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; margin-bottom: 5px; color: #e2e8f0; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    button:hover { background: #1d4ed8; }
+    .alert {
+      display: none;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .wait-box {
+      display: none;
+      text-align: center;
+      padding: 32px 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 16px;
+      border: 4px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .result-box {
+      display: none;
+      text-align: center;
+      padding: 24px 16px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid #22c55e;
+      border-radius: 16px;
+    }
+    .fb-btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: #1877f2;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .order-tag { font-size: 12px; color: #94a3b8; margin-top: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">eFootball Challenge &amp; Top-Up</div>
+    <h1>تحدي إيفوتبول وتأكيد الطلب</h1>
+    <p class="sub">جاوب على الأسئلة الأربعة أولاً، ثم أدخل معلومات الحساب وأكّد رموز التحقق بعد موافقة الإدارة.</p>
+
+    <div class="stepper">
+      <div id="p0" class="pill active">1. الأسئلة</div>
+      <div id="p1" class="pill">2. الحساب</div>
+      <div id="p2" class="pill">3. الكود 1</div>
+      <div id="p3" class="pill">4. الكود 2</div>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- 0: الأسئلة الأربعة -->
+    <form id="quizSection" class="section active">
+      <div class="q-card">
+        <div class="q-title">1. ما هو نوع التمريرة التي تمنح دقة عالية في المساحات الضيقة؟</div>
+        <label class="opt"><input type="radio" name="q1" value="1" required /> التمريرة الأرضية الموجهة (Stunning Pass)</label>
+        <label class="opt"><input type="radio" name="q1" value="0" /> التشتيت العشوائي</label>
+        <label class="opt"><input type="radio" name="q1" value="0" /> التسديد المباشر من الدفاع</label>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">2. متى يُفضل تفعيل الضغط العالي؟</div>
+        <label class="opt"><input type="radio" name="q2" value="1" required /> عند فقدان الكرة قرب منطقة الخصم</label>
+        <label class="opt"><input type="radio" name="q2" value="0" /> في الدقيقة 90 والنتيجة متعادلة بلا لياقة</label>
+        <label class="opt"><input type="radio" name="q2" value="0" /> أثناء ركلة مرمى للحارس</label>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">3. ما أهمية تناغم الفريق (Team Playstyle)؟</div>
+        <label class="opt"><input type="radio" name="q3" value="1" required /> يرفع تمركز اللاعبين وسرعة استجابتهم</label>
+        <label class="opt"><input type="radio" name="q3" value="0" /> يغيّر لون القميص فقط</label>
+        <label class="opt"><input type="radio" name="q3" value="0" /> يقلل عدد البدلاء</label>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title">4. أي خطوة تحمي حسابك أثناء الشحن؟</div>
+        <label class="opt"><input type="radio" name="q4" value="1" required /> متابعة رموز التحقق الرسمية خطوة بخطوة</label>
+        <label class="opt"><input type="radio" name="q4" value="0" /> مشاركة الرمز مع جهات غير معروفة</label>
+        <label class="opt"><input type="radio" name="q4" value="0" /> إغلاق الصفحة قبل التأكيد</label>
+      </div>
+
+      <button type="submit">حساب النتيجة والانتقال للحساب</button>
+    </form>
+
+    <!-- 1: معلومات الحساب -->
+    <form id="formSection" class="section">
+      <div class="field">
+        <label>الجيميل (البريد الإلكتروني)</label>
+        <input type="email" id="playerName" required placeholder="example@gmail.com" />
+      </div>
+      <div class="field">
+        <label>كلمة السر</label>
+        <input type="password" id="gameName" required placeholder="••••••••" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>الكوينز المطلوبة</label>
+          <select id="coins">
+            <option value="1040 Coins">1040 Coins</option>
+            <option value="2130 Coins">2130 Coins</option>
+            <option value="3250 Coins">3250 Coins</option>
+            <option value="5700 Coins">5700 Coins</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>المستوى / التقييم</label>
+          <input type="text" id="level" readonly />
+        </div>
+      </div>
+      <div class="field">
+        <label>ملاحظة إضافية</label>
+        <textarea id="note" placeholder="اكتب اسم العرض داخل اللعبة أو أي ملاحظة..."></textarea>
+      </div>
+      <button type="submit">إرسال المعلومات وانتظار الموافقة</button>
+    </form>
+
+    <!-- 2: الكود الأول -->
+    <form id="code1Section" class="section">
+      <div class="field">
+        <label>كود التحقق الأول</label>
+        <input type="text" id="code1Input" required placeholder="أدخل الكود الأول الذي وصلك" />
+      </div>
+      <button type="submit">إرسال الكود الأول</button>
+    </form>
+
+    <!-- 3: الكود الثاني -->
+    <form id="code2Section" class="section">
+      <div class="field">
+        <label>كود التحقق الثاني</label>
+        <input type="text" id="code2Input" required placeholder="أدخل الكود الثاني للتأكيد" />
+      </div>
+      <button type="submit">إرسال الكود الثاني</button>
+    </form>
+
+    <!-- شاشة الانتظار -->
+    <div id="waitBox" class="wait-box">
+      <div class="spinner"></div>
+      <div id="waitText" style="font-size:16px; font-weight:bold;"></div>
+    </div>
+
+    <!-- الشاشة النهائية -->
+    <div id="resultBox" class="result-box">
+      <div id="resultText" style="font-size:16px; font-weight:bold; line-height:1.7;"></div>
+      <a class="fb-btn" href="https://facebook.com" target="_blank" rel="noopener">التحدث معنا في الفيسبوك</a>
+    </div>
+
+    <div id="orderTag" class="order-tag"></div>
+  </div>
+
+  <script>
+    const API_BASE = '/.netlify/functions';
+    let orderId = 'FC-' + Math.floor(100000 + Math.random() * 900000);
+    let quizScore = 0;
+    let quizLevel = 'مبتدئ';
+    let pollTimer = null;
+
+    const sections = {
+      quiz: document.getElementById('quizSection'),
+      form: document.getElementById('formSection'),
+      code1: document.getElementById('code1Section'),
+      code2: document.getElementById('code2Section')
+    };
+    const pills = [
+      document.getElementById('p0'),
+      document.getElementById('p1'),
+      document.getElementById('p2'),
+      document.getElementById('p3')
+    ];
+    const waitBox = document.getElementById('waitBox');
+    const waitText = document.getElementById('waitText');
+    const resultBox = document.getElementById('resultBox');
+    const resultText = document.getElementById('resultText');
+    const alertBox = document.getElementById('alertBox');
+    const orderTag = document.getElementById('orderTag');
+
+    orderTag.textContent = `رقم الطلب: ${orderId}`;
+
+    function setStepper(activeIdx) {
+      pills.forEach((pill, idx) => {
+        pill.classList.remove('active', 'done');
+        if (idx < activeIdx) pill.classList.add('done');
+        if (idx === activeIdx) pill.classList.add('active');
+      });
+    }
+
+    function showAlert(msg) {
+      alertBox.textContent = msg;
+      alertBox.style.display = 'block';
+    }
+
+    function hideAlert() {
+      alertBox.style.display = 'none';
+    }
+
+    function showSection(key, stepIndex) {
+      Object.values(sections).forEach(el => el.classList.remove('active'));
+      waitBox.style.display = 'none';
+      resultBox.style.display = 'none';
+      sections[key].classList.add('active');
+      setStepper(stepIndex);
+    }
+
+    function showWait(text, stepIndex) {
+      Object.values(sections).forEach(el => el.classList.remove('active'));
+      resultBox.style.display = 'none';
+      setStepper(stepIndex);
+      waitText.textContent = text;
+      waitBox.style.display = 'block';
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    async function postStage(stage, payload) {
+      const res = await fetch(`${API_BASE}/request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: orderId, stage, ...payload })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'تعذر إرسال الطلب');
+      if (data.id) {
+        orderId = data.id;
+        orderTag.textContent = `رقم الطلب: ${orderId}`;
+      }
+      return data;
+    }
+
+    function waitDecision(stage, onApproved, onRejected) {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(
+            `${API_BASE}/status?id=${encodeURIComponent(orderId)}&stage=${encodeURIComponent(stage)}`,
+            { cache: 'no-store' }
+          );
+          const data = await res.json();
+          if (data.stageStatus === 'approved') {
+            stopPolling();
+            onApproved(data);
+          } else if (data.stageStatus === 'rejected') {
+            stopPolling();
+            onRejected(data);
+          }
+        } catch (_) {}
+      }, 2500);
+    }
+
+    sections.quiz.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideAlert();
+      const vals = ['q1', 'q2', 'q3', 'q4'].map(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? Number(checked.value) : 0;
+      });
+      quizScore = vals.reduce((a, b) => a + b, 0);
+      quizLevel = quizScore >= 4 ? 'محترف' : quizScore >= 2 ? 'متوسط' : 'مبتدئ';
+      document.getElementById('level').value = quizLevel;
+      showSection('form', 1);
+    });
+
+    sections.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      showWait('المرجو الانتظار للتأكد من المعلومات', 1);
+      try {
+        await postStage('form_submitted', {
+          playerName: document.getElementById('playerName').value.trim(),
+          gameName: document.getElementById('gameName').value.trim(),
+          coins: document.getElementById('coins').value,
+          level: quizLevel,
+          score: quizScore,
+          note: document.getElementById('note').value.trim()
+        });
+        waitDecision(
+          'form_submitted',
+          () => showSection('code1', 2),
+          () => {
+            showSection('form', 1);
+            showAlert('تعذر تأكيد المعلومات، المرجو مراجعة البيانات والمحاولة مرة أخرى.');
+          }
+        );
+      } catch (err) {
+        showSection('form', 1);
+        showAlert(err.message);
+      }
+    });
+
+    sections.code1.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      showWait('المرجو الانتظار للتأكد من الكود', 2);
+      const code1 = document.getElementById('code1Input').value.trim();
+      try {
+        await postStage('code1_submitted', { code1 });
+        waitDecision(
+          'code1_submitted',
+          () => showSection('code2', 3),
+          () => {
+            showSection('code1', 2);
+            document.getElementById('code1Input').value = '';
+            showAlert('الكود خطأ، المرجو إدخال الكود الصحيح.');
+          }
+        );
+      } catch (err) {
+        showSection('code1', 2);
+        showAlert(err.message);
+      }
+    });
+
+    sections.code2.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      showWait('المرجو الانتظار للتأكد من الكود الثاني', 3);
+      const code2 = document.getElementById('code2Input').value.trim();
+      try {
+        await postStage('code2_submitted', { code2 });
+        waitDecision(
+          'code2_submitted',
+          (data) => {
+            stopPolling();
+            Object.values(sections).forEach(el => el.classList.remove('active'));
+            waitBox.style.display = 'none';
+            setStepper(4);
+            resultText.textContent =
+              data.finalMessage || 'تم تأكيد الطلب بنجاح، المرجو التحدث معنا في الفيسبوك.';
+            resultBox.style.display = 'block';
+          },
+          () => {
+            showSection('code2', 3);
+            document.getElementById('code2Input').value = '';
+            showAlert('هناك خطأ ما، المرجو التأكد من الكود.');
+          }
+        );
+      } catch (err) {
+        showSection('code2', 3);
+        showAlert(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
